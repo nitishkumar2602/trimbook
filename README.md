@@ -67,6 +67,19 @@ docker compose up --build
 - App: `http://localhost:3000`
 - API & Swagger: `http://localhost:8080/swagger-ui.html`
 
+## Free Cloud Deployment (Render + Vercel)
+1. **Backend + PostgreSQL (Render):**
+   - Go to Render Dashboard → **New** → **Blueprint** → select `nitishkumar2602/trimbook`.
+   - Render detects `render.yaml` and deploys `trimbook-db` (PostgreSQL) + `trimbook-backend` (Docker).
+   - When prompted for `CORS_ALLOWED_ORIGINS`, temporarily enter `http://localhost:5173` (you'll update it with your Vercel URL next).
+   - Copy your backend URL, e.g., `https://trimbook-backend.onrender.com`.
+2. **Frontend (Vercel):**
+   - Go to Vercel → **Add New Project** → import `nitishkumar2602/trimbook`.
+   - Set **Root Directory** to `frontend`.
+   - Add Environment Variable: `VITE_API_URL` = `https://trimbook-backend.onrender.com/api`.
+   - Click **Deploy** (`frontend/vercel.json` handles React Router refreshes automatically).
+3. **Connect CORS:** Back on Render → `trimbook-backend` → **Environment** → update `CORS_ALLOWED_ORIGINS` to your Vercel URL (e.g., `https://trimbook.vercel.app`) and save.
+
 ## Running Tests
 From `backend/`:
 ```bash

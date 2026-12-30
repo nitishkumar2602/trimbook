@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: trimbook-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/catalog/services
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "8080"
+      - key: DB_HOST
+        fromDatabase:
+          name: trimbook-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: trimbook-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: trimbook-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: trimbook-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: trimbook-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RAZORPAY_MOCK_ENABLED
+        value: "true"
+      - key: APP_UPI_ID
+        value: trimbook@upi
+      - key: APP_UPI_NAME
+        value: TrimBook Salon
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+databases:
+  - name: trimbook-db
+    plan: free
+    databaseName: trimbook
+    user: trimbook
