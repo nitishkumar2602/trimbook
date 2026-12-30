@@ -1,5 +1,7 @@
 # TrimBook — Salon Appointment, Payment & Cancellation Platform
 
+[![TrimBook CI](https://github.com/nitishkumar2602/trimbook/actions/workflows/ci.yml/badge.svg)](https://github.com/nitishkumar2602/trimbook/actions/workflows/ci.yml)
+
 A full-stack **Java 21 + Spring Boot 3 + React + TypeScript** salon/haircut booking platform featuring **slot holds**, **double-booking prevention**, **Razorpay-compatible HMAC-SHA256 payment verification**, and **policy-driven cancellation refunds**.
 
 ## Key Features
