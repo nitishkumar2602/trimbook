@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
 import { api } from '../api/client';
 import type { Booking, PaymentOrder } from '../types';
 
@@ -23,42 +24,35 @@ const BANKS = ['State Bank of India (SBI)', 'HDFC Bank', 'ICICI Bank', 'Axis Ban
 const WALLETS = ['Paytm Wallet', 'Amazon Pay', 'MobiKwik', 'Freecharge'];
 const UPI_APPS = ['GPay', 'PhonePe', 'Paytm', 'BHIM'];
 
-function QrPreviewSvg({ seed }: { seed: string }) {
-  // Deterministic crisp QR-like matrix for sandbox visual preview (no external images)
-  const size = 21;
-  const cells: JSX.Element[] = [];
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
+function RealUpiQrCode({ payload }: { payload: string }) {
+  const [dataUrl, setDataUrl] = useState<string>('');
+  const [qrError, setQrError] = useState(false);
 
-  const isFinder = (r: number, c: number) =>
-    (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+  useEffect(() => {
+    let active = true;
+    QRCode.toDataURL(payload, {
+      width: 200,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#111827', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (active) setDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [payload]);
 
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      let filled = false;
-      if (isFinder(r, c)) {
-        const lr = r < 7 ? r : r - (size - 7);
-        const lc = c < 7 ? c : c - (size - 7);
-        filled =
-          lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-      } else {
-        const v = (hash ^ ((r * 37 + c * 17) * 2654435761)) >>> 0;
-        filled = (v & 3) !== 0 && (v & 1) === 0;
-      }
-      if (filled) {
-        cells.push(<rect key={`${r}-${c}`} x={c * 6} y={r * 6} width={6} height={6} fill="#111827" />);
-      }
-    }
-  }
+  if (qrError) return <p className="muted">Unable to generate QR code.</p>;
+  if (!dataUrl) return <div className="qr-box" style={{ width: 200, height: 200 }} />;
 
   return (
     <div className="qr-box">
-      <svg viewBox={`0 0 ${size * 6} ${size * 6}`} width="164" height="164" aria-label="Sandbox UPI QR Code">
-        <rect width={size * 6} height={size * 6} fill="#ffffff" />
-        {cells}
-      </svg>
+      <img src={dataUrl} width={180} height={180} alt="Scannable NPCI UPI QR Code" />
     </div>
   );
 }
@@ -73,6 +67,7 @@ export default function PaymentCheckoutModal({ booking, order, onClose, onSucces
   const [cardName, setCardName] = useState('');
   const [selectedBank, setSelectedBank] = useState(BANKS[0]);
   const [selectedWallet, setSelectedWallet] = useState(WALLETS[0]);
+  const [copiedUpi, setCopiedUpi] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -202,14 +197,33 @@ export default function PaymentCheckoutModal({ booking, order, onClose, onSucces
             )}
 
             {method === 'QR' && (
-              <div className="stack" style={{ alignItems: 'center', textAlign: 'center' }}>
+              <div className="stack" style={{ alignItems: 'center', textAlign: 'center', gap: 10 }}>
                 <h4>Scan UPI QR Code</h4>
-                <QrPreviewSvg seed={order.gatewayOrderId} />
-                <p className="muted" style={{ fontSize: '0.82rem' }}>
-                  Open GPay, PhonePe, Paytm, or BHIM and scan to pay <strong>₹{order.amount}</strong>.<br />
-                  Order: <code>{order.gatewayOrderId}</code>
+                <RealUpiQrCode payload={order.upiQrPayload} />
+                <div className="muted" style={{ fontSize: '0.82rem' }}>
+                  <strong>{order.merchantName}</strong> • <code>{order.merchantUpiId}</code><br />
+                  Amount: <strong>₹{order.amount}</strong> • Order: <code>{order.gatewayOrderId}</code>
+                </div>
+                <div className="row" style={{ justifyContent: 'center', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(order.merchantUpiId);
+                      setCopiedUpi(true);
+                      setTimeout(() => setCopiedUpi(false), 1800);
+                    }}
+                  >
+                    {copiedUpi ? '✓ Copied UPI ID' : 'Copy UPI ID'}
+                  </button>
+                  <a href={order.upiQrPayload} className="btn btn-secondary btn-sm">
+                    Open UPI App
+                  </a>
+                </div>
+                <p className="muted" style={{ fontSize: '0.74rem' }}>
+                  Real scannable NPCI UPI QR (set <code>APP_UPI_ID</code> in <code>.env</code> to receive live payments).
+                  After scanning, click verify below.
                 </p>
-                <span className="badge badge-pending">Demo Sandbox QR — Click Verify Below</span>
               </div>
             )}
 

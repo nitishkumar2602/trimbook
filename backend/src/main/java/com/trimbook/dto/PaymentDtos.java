@@ -20,6 +20,9 @@ public class PaymentDtos {
             String currency,
             String keyId,
             boolean mockMode,
+            String merchantUpiId,
+            String merchantName,
+            String upiQrPayload,
             String demoSignatureHint
     ) {}
 

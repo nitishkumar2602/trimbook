@@ -110,6 +110,9 @@ export interface PaymentOrder {
   currency: string;
   keyId: string;
   mockMode: boolean;
+  merchantUpiId: string;
+  merchantName: string;
+  upiQrPayload: string;
   demoSignatureHint?: string;
 }
 

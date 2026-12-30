@@ -37,6 +37,12 @@ public class BookingService {
     @Value("${app.booking.hold-minutes:5}")
     private int holdMinutes;
 
+    @Value("${app.upi.merchant-id:trimbook@upi}")
+    private String merchantUpiId;
+
+    @Value("${app.upi.merchant-name:TrimBook Salon}")
+    private String merchantName;
+
     @Transactional
     public BookingResponse createBooking(UserPrincipal principal, CreateBookingRequest req) {
         LocalDateTime now = LocalDateTime.now();
@@ -139,6 +145,7 @@ public class BookingService {
         });
 
         long paise = payment.getAmount().multiply(BigDecimal.valueOf(100)).longValueExact();
+        String upiQrPayload = buildUpiPayload(payment.getGatewayOrderId(), payment.getAmount(), booking.getId());
         return new CreateOrderResponse(
                 booking.getId(),
                 payment.getGatewayOrderId(),
@@ -147,6 +154,9 @@ public class BookingService {
                 payment.getCurrency(),
                 paymentGatewayService.getPublicKeyId(),
                 paymentGatewayService.isMockMode(),
+                merchantUpiId,
+                merchantName,
+                upiQrPayload,
                 paymentGatewayService.isMockMode() ? "Use /api/payments/mock-checkout to simulate Razorpay payment." : null
         );
     }
@@ -385,6 +395,21 @@ public class BookingService {
                 paymentSummary,
                 refundSummary,
                 b.getCreatedAt()
+        );
+    }
+
+    private String buildUpiPayload(String orderId, BigDecimal amount, Long bookingId) {
+        String encName = java.net.URLEncoder.encode(merchantName, java.nio.charset.StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        String encNote = java.net.URLEncoder.encode("TrimBook Booking #" + bookingId, java.nio.charset.StandardCharsets.UTF_8)
+                .replace("+", "%20");
+        return String.format(
+                "upi://pay?pa=%s&pn=%s&am=%s&cu=INR&tr=%s&tn=%s",
+                merchantUpiId,
+                encName,
+                amount.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString(),
+                orderId,
+                encNote
         );
     }
 

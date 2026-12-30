@@ -74,9 +74,11 @@ class BookingFlowIntegrationTest {
         assertThrows(SlotUnavailableException.class, () -> bookingService.createBooking(
                 principal, new CreateBookingRequest(barber.getId(), service.getId(), slot.plusMinutes(15), "Buzz Cut", "Overlap attempt")));
 
-        // 4. Create Razorpay order & simulate checkout
+        // 4. Create Razorpay order & verify real NPCI UPI QR payload is generated
         CreateOrderResponse order = bookingService.createPaymentOrder(principal, created.id());
         assertTrue(order.mockMode());
+        assertTrue(order.upiQrPayload().startsWith("upi://pay?pa="));
+        assertTrue(order.upiQrPayload().contains("am=399.00"));
 
         // 5. Tampered signature must fail verification
         assertThrows(ApiException.class, () -> bookingService.verifyPayment(

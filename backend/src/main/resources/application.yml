@@ -45,6 +45,9 @@ app:
     webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:trimbook_local_webhook_secret_2026}
     mock-secret: ${RAZORPAY_MOCK_SECRET:trimbook_sandbox_hmac_secret_2026}
     mock-enabled: ${RAZORPAY_MOCK_ENABLED:true}
+  upi:
+    merchant-id: ${APP_UPI_ID:trimbook@upi}
+    merchant-name: ${APP_UPI_NAME:TrimBook Salon}
 
 springdoc:
   api-docs:
