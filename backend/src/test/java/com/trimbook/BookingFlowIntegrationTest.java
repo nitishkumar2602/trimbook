@@ -80,20 +80,20 @@ class BookingFlowIntegrationTest {
 
         // 5. Tampered signature must fail verification
         assertThrows(ApiException.class, () -> bookingService.verifyPayment(
-                principal, new VerifyPaymentRequest(created.id(), order.gatewayOrderId(), "pay_fake", "bad_sig")));
+                principal, new VerifyPaymentRequest(created.id(), order.gatewayOrderId(), "pay_fake", "bad_sig", "UPI")));
 
         // 6. Valid signature confirms booking
         MockCheckoutResponse checkout = bookingService.simulateMockCheckout(principal, created.id());
         VerifyPaymentResponse verified = bookingService.verifyPayment(
                 principal, new VerifyPaymentRequest(created.id(), checkout.gatewayOrderId(),
-                        checkout.gatewayPaymentId(), checkout.signature()));
+                        checkout.gatewayPaymentId(), checkout.signature(), "UPI"));
         assertEquals("CONFIRMED", verified.bookingStatus());
         assertEquals(PaymentStatus.PAID, verified.paymentStatus());
 
         // 7. Idempotent repeat verification stays CONFIRMED
         VerifyPaymentResponse repeat = bookingService.verifyPayment(
                 principal, new VerifyPaymentRequest(created.id(), checkout.gatewayOrderId(),
-                        checkout.gatewayPaymentId(), checkout.signature()));
+                        checkout.gatewayPaymentId(), checkout.signature(), "UPI"));
         assertTrue(repeat.verified());
         assertEquals("CONFIRMED", repeat.bookingStatus());
 

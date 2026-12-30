@@ -60,6 +60,7 @@ export interface PaymentSummary {
   amount: number;
   currency: string;
   status: PaymentStatus;
+  paymentMethod?: string;
   signatureVerified: boolean;
 }
 

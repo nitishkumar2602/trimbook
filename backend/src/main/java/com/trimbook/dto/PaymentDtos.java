@@ -27,7 +27,8 @@ public class PaymentDtos {
             @NotNull Long bookingId,
             @NotBlank String gatewayOrderId,
             @NotBlank String gatewayPaymentId,
-            @NotBlank String signature
+            @NotBlank String signature,
+            String paymentMethod
     ) {}
 
     public record VerifyPaymentResponse(

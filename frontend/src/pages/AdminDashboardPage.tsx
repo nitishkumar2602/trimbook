@@ -58,6 +58,7 @@ export default function AdminDashboardPage() {
               <th>Service & Style</th>
               <th>Slot</th>
               <th>Amount</th>
+              <th>Method</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -78,6 +79,7 @@ export default function AdminDashboardPage() {
                   </td>
                   <td>{new Date(b.startTime).toLocaleString()}</td>
                   <td>₹{b.totalAmount}</td>
+                  <td>{b.payment?.paymentMethod ? <span className="badge badge-completed">{b.payment.paymentMethod}</span> : '—'}</td>
                   <td><StatusBadge status={b.status} /></td>
                 </tr>
               ))

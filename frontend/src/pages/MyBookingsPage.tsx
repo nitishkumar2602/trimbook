@@ -2,14 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import CancelModal from '../components/CancelModal';
+import PaymentCheckoutModal from '../components/PaymentCheckoutModal';
 import StatusBadge from '../components/StatusBadge';
-import type { Booking } from '../types';
+import type { Booking, PaymentOrder } from '../types';
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+  const [payTarget, setPayTarget] = useState<{ booking: Booking; order: PaymentOrder } | null>(null);
   const [payingId, setPayingId] = useState<number | null>(null);
 
   const load = () => {
@@ -22,21 +24,14 @@ export default function MyBookingsPage() {
 
   useEffect(load, []);
 
-  const handlePayNow = async (bookingId: number) => {
-    setPayingId(bookingId);
+  const handlePayNow = async (booking: Booking) => {
+    setPayingId(booking.id);
     setError('');
     try {
-      await api.createOrder(bookingId);
-      const mock = await api.mockCheckout(bookingId);
-      await api.verifyPayment({
-        bookingId,
-        gatewayOrderId: mock.gatewayOrderId,
-        gatewayPaymentId: mock.gatewayPaymentId,
-        signature: mock.signature,
-      });
-      load();
+      const order = await api.createOrder(booking.id);
+      setPayTarget({ booking, order });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Payment failed');
+      setError(e instanceof Error ? e.message : 'Unable to start payment');
     } finally {
       setPayingId(null);
     }
@@ -81,7 +76,9 @@ export default function MyBookingsPage() {
 
             {b.payment && (
               <p className="muted" style={{ fontSize: '0.82rem' }}>
-                Payment: <strong>{b.payment.status}</strong> • Order: <code>{b.payment.gatewayOrderId}</code>
+                Payment: <strong>{b.payment.status}</strong>
+                {b.payment.paymentMethod && <> via <strong>{b.payment.paymentMethod}</strong></>}
+                {' '}• Order: <code>{b.payment.gatewayOrderId}</code>
                 {b.payment.signatureVerified && ' • ✓ HMAC verified'}
               </p>
             )}
@@ -99,9 +96,9 @@ export default function MyBookingsPage() {
                 <button
                   className="btn btn-primary btn-sm"
                   disabled={payingId === b.id}
-                  onClick={() => handlePayNow(b.id)}
+                  onClick={() => handlePayNow(b)}
                 >
-                  {payingId === b.id ? 'Processing...' : 'Complete Payment'}
+                  {payingId === b.id ? 'Opening...' : 'Complete Payment'}
                 </button>
               )}
               {(b.status === 'PENDING_PAYMENT' || b.status === 'CONFIRMED') && (
@@ -113,6 +110,18 @@ export default function MyBookingsPage() {
           </div>
         ))}
       </div>
+
+      {payTarget && (
+        <PaymentCheckoutModal
+          booking={payTarget.booking}
+          order={payTarget.order}
+          onClose={() => setPayTarget(null)}
+          onSuccess={() => {
+            setPayTarget(null);
+            load();
+          }}
+        />
+      )}
 
       {cancelTarget && (
         <CancelModal

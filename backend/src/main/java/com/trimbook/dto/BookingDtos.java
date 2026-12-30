@@ -29,6 +29,7 @@ public class BookingDtos {
             BigDecimal amount,
             String currency,
             PaymentStatus status,
+            String paymentMethod,
             Boolean signatureVerified
     ) {}
 

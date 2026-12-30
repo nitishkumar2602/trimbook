@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
+import PaymentCheckoutModal from '../components/PaymentCheckoutModal';
 import { HAIRCUT_STYLES } from '../constants/haircutStyles';
 import type { Barber, Booking, PaymentOrder, ServiceItem, TimeSlot } from '../types';
 
@@ -74,27 +75,6 @@ export default function BookPage() {
     }
   };
 
-  const handleSandboxPay = async () => {
-    if (!heldBooking) return;
-    setBusy(true);
-    setError('');
-    try {
-      const mock = await api.mockCheckout(heldBooking.id);
-      const result = await api.verifyPayment({
-        bookingId: heldBooking.id,
-        gatewayOrderId: mock.gatewayOrderId,
-        gatewayPaymentId: mock.gatewayPaymentId,
-        signature: mock.signature,
-      });
-      setSuccess(result.message);
-      setTimeout(() => navigate('/bookings'), 1200);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Payment verification failed');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const serviceObj = services.find((s) => s.id === selectedService);
   const needsStylePicker =
     serviceObj?.category === 'Haircut' || serviceObj?.category === 'Combo';
@@ -109,10 +89,8 @@ export default function BookPage() {
       {error && <div className="alert alert-error">{error}</div>}
       {success && <div className="alert alert-success">{success}</div>}
 
-      {!heldBooking ? (
-        <>
-          <div className="card stack">
-            <h3>1. Choose Service</h3>
+      <div className="card stack">
+        <h3>1. Choose Service</h3>
             <div className="grid grid-3">
               {services.map((s) => (
                 <div
@@ -230,32 +208,22 @@ export default function BookPage() {
               </button>
             </div>
           </div>
-        </>
-      ) : (
-        <div className="card stack" style={{ maxWidth: 520 }}>
-          <div className="row">
-            <h2>Complete Payment</h2>
-            <span className="badge badge-pending">Slot Held</span>
-          </div>
-          <p className="muted">
-            Booking #{heldBooking.id} — {heldBooking.serviceName}
-            {heldBooking.haircutStyle ? ` (${heldBooking.haircutStyle})` : ''} with {heldBooking.barberName}<br />
-            {new Date(heldBooking.startTime).toLocaleString()}
-          </p>
-          <div className="alert alert-info">
-            Order ID: <code>{paymentOrder?.gatewayOrderId}</code><br />
-            Amount: <strong>₹{paymentOrder?.amount}</strong><br />
-            Mode: {paymentOrder?.mockMode ? 'Razorpay Sandbox (HMAC-SHA256 verified)' : 'Live Razorpay'}
-          </div>
-          <div className="row">
-            <button className="btn btn-secondary" onClick={() => setHeldBooking(null)} disabled={busy}>
-              Back
-            </button>
-            <button className="btn btn-primary" onClick={handleSandboxPay} disabled={busy}>
-              {busy ? 'Verifying payment...' : `Pay ₹${paymentOrder?.amount} (Sandbox)`}
-            </button>
-          </div>
-        </div>
+
+      {heldBooking && paymentOrder && (
+        <PaymentCheckoutModal
+          booking={heldBooking}
+          order={paymentOrder}
+          onClose={() => {
+            setHeldBooking(null);
+            setPaymentOrder(null);
+          }}
+          onSuccess={(message) => {
+            setHeldBooking(null);
+            setPaymentOrder(null);
+            setSuccess(message);
+            setTimeout(() => navigate('/bookings'), 1200);
+          }}
+        />
       )}
     </div>
   );

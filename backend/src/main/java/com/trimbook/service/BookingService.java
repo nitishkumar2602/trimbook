@@ -212,6 +212,9 @@ public class BookingService {
 
         payment.setGatewayPaymentId(req.gatewayPaymentId());
         payment.setStatus(PaymentStatus.PAID);
+        payment.setPaymentMethod(req.paymentMethod() != null && !req.paymentMethod().isBlank()
+                ? req.paymentMethod().trim().toUpperCase()
+                : "UPI");
         payment.setSignatureVerified(true);
         paymentRepository.save(payment);
 
@@ -219,7 +222,7 @@ public class BookingService {
         booking.setHoldExpiresAt(null);
         bookingRepository.save(booking);
 
-        emailNotificationService.sendBookingConfirmation(booking, req.gatewayPaymentId());
+        emailNotificationService.sendBookingConfirmation(booking, req.gatewayPaymentId(), payment.getPaymentMethod());
 
         return new VerifyPaymentResponse(
                 booking.getId(), payment.getGatewayOrderId(), payment.getGatewayPaymentId(),
@@ -354,7 +357,7 @@ public class BookingService {
     public BookingResponse toResponse(Booking b) {
         PaymentSummary paymentSummary = paymentRepository.findByBookingId(b.getId())
                 .map(p -> new PaymentSummary(p.getGatewayOrderId(), p.getGatewayPaymentId(),
-                        p.getAmount(), p.getCurrency(), p.getStatus(), p.getSignatureVerified()))
+                        p.getAmount(), p.getCurrency(), p.getStatus(), p.getPaymentMethod(), p.getSignatureVerified()))
                 .orElse(null);
 
         RefundSummary refundSummary = refundRepository.findByBookingId(b.getId())

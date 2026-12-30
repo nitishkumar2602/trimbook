@@ -32,20 +32,21 @@ public class EmailNotificationService {
     }
 
     @Async
-    public void sendBookingConfirmation(Booking booking, String paymentId) {
+    public void sendBookingConfirmation(Booking booking, String paymentId, String paymentMethod) {
         String subject = "TrimBook Confirmed — Booking #" + booking.getId();
         String body = """
                 Hi %s,
 
                 Your haircut appointment is confirmed!
 
-                Booking ID : #%d
-                Service    : %s (%d min)
-                Style      : %s
-                Barber     : %s
-                Date & Time: %s
-                Amount Paid: INR %s
-                Payment Ref: %s
+                Booking ID  : #%d
+                Service     : %s (%d min)
+                Style       : %s
+                Barber      : %s
+                Date & Time : %s
+                Amount Paid : INR %s
+                Payment Mode: %s
+                Payment Ref : %s
 
                 Cancellation Policy:
                 - 2+ hours before: 100%% refund
@@ -63,6 +64,7 @@ public class EmailNotificationService {
                 booking.getBarber().getUser().getName(),
                 booking.getStartTime().format(FMT),
                 booking.getTotalAmount(),
+                paymentMethod != null ? paymentMethod : "ONLINE",
                 paymentId
         );
 

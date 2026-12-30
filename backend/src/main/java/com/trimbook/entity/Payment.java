@@ -39,6 +39,9 @@ public class Payment {
     @Column(nullable = false, length = 30)
     private PaymentStatus status;
 
+    @Column(name = "payment_method", length = 30)
+    private String paymentMethod;
+
     @Column(name = "signature_verified", nullable = false)
     private Boolean signatureVerified;
 

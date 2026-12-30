@@ -92,6 +92,7 @@ export const api = {
     gatewayOrderId: string;
     gatewayPaymentId: string;
     signature: string;
+    paymentMethod?: string;
   }) => request<{ verified: boolean; bookingStatus: string; message: string }>('/payments/verify', {
     method: 'POST',
     body: JSON.stringify(payload),
