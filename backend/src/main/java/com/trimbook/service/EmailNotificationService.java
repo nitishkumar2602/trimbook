@@ -41,6 +41,7 @@ public class EmailNotificationService {
 
                 Booking ID : #%d
                 Service    : %s (%d min)
+                Style      : %s
                 Barber     : %s
                 Date & Time: %s
                 Amount Paid: INR %s
@@ -58,6 +59,7 @@ public class EmailNotificationService {
                 booking.getId(),
                 booking.getService().getName(),
                 booking.getService().getDurationMinutes(),
+                booking.getHaircutStyle() != null ? booking.getHaircutStyle() : "Standard",
                 booking.getBarber().getUser().getName(),
                 booking.getStartTime().format(FMT),
                 booking.getTotalAmount(),

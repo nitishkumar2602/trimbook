@@ -44,7 +44,7 @@ export default function BarberDashboardPage() {
             <tr>
               <th>Time</th>
               <th>Customer</th>
-              <th>Service</th>
+              <th>Service & Style</th>
               <th>Status</th>
               <th>Action</th>
             </tr>
@@ -59,7 +59,10 @@ export default function BarberDashboardPage() {
                 <tr key={b.id}>
                   <td>{new Date(b.startTime).toLocaleString()}</td>
                   <td>{b.customerName}</td>
-                  <td>{b.serviceName} ({b.durationMinutes}m)</td>
+                  <td>
+                    {b.serviceName} ({b.durationMinutes}m)
+                    {b.haircutStyle && <div className="muted" style={{ fontSize: '0.78rem' }}>Style: {b.haircutStyle}</div>}
+                  </td>
                   <td><StatusBadge status={b.status} /></td>
                   <td>
                     {b.status === 'CONFIRMED' && (

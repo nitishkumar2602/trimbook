@@ -55,7 +55,7 @@ export default function AdminDashboardPage() {
               <th>#</th>
               <th>Customer</th>
               <th>Barber</th>
-              <th>Service</th>
+              <th>Service & Style</th>
               <th>Slot</th>
               <th>Amount</th>
               <th>Status</th>
@@ -72,7 +72,10 @@ export default function AdminDashboardPage() {
                   <td>{b.id}</td>
                   <td>{b.customerName}</td>
                   <td>{b.barberName}</td>
-                  <td>{b.serviceName}</td>
+                  <td>
+                    {b.serviceName}
+                    {b.haircutStyle && <div className="muted" style={{ fontSize: '0.78rem' }}>{b.haircutStyle}</div>}
+                  </td>
                   <td>{new Date(b.startTime).toLocaleString()}</td>
                   <td>₹{b.totalAmount}</td>
                   <td><StatusBadge status={b.status} /></td>

@@ -68,6 +68,9 @@ export default function MyBookingsPage() {
             <div className="row">
               <div>
                 <strong>#{b.id} • {b.serviceName}</strong>
+                {b.haircutStyle && (
+                  <span className="badge badge-pending" style={{ marginLeft: 8 }}>{b.haircutStyle}</span>
+                )}
                 <p className="muted">with {b.barberName} • {new Date(b.startTime).toLocaleString()}</p>
               </div>
               <div className="row">

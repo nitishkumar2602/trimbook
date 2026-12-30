@@ -87,6 +87,7 @@ export interface Booking {
   status: BookingStatus;
   holdExpiresAt?: string;
   totalAmount: number;
+  haircutStyle?: string;
   notes?: string;
   payment?: PaymentSummary | null;
   refund?: RefundSummary | null;

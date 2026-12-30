@@ -47,6 +47,9 @@ public class Booking {
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
+    @Column(name = "haircut_style", length = 80)
+    private String haircutStyle;
+
     @Column(length = 400)
     private String notes;
 

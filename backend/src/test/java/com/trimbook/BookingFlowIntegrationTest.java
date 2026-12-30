@@ -61,17 +61,18 @@ class BookingFlowIntegrationTest {
 
         // 1. Create booking (holds slot)
         BookingResponse created = bookingService.createBooking(
-                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot, "Short on sides"));
+                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot, "Mid Skin Fade", "Short on sides"));
         assertEquals(BookingStatus.PENDING_PAYMENT, created.status());
+        assertEquals("Mid Skin Fade", created.haircutStyle());
         assertNotNull(created.holdExpiresAt());
 
         // 2. Concurrent / duplicate booking for same overlapping slot must return 409 conflict
         assertThrows(SlotUnavailableException.class, () -> bookingService.createBooking(
-                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot, "Double book attempt")));
+                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot, "Classic Taper", "Double book attempt")));
 
         // 3. Overlapping start time (15 min later) must also be blocked
         assertThrows(SlotUnavailableException.class, () -> bookingService.createBooking(
-                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot.plusMinutes(15), "Overlap attempt")));
+                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot.plusMinutes(15), "Buzz Cut", "Overlap attempt")));
 
         // 4. Create Razorpay order & simulate checkout
         CreateOrderResponse order = bookingService.createPaymentOrder(principal, created.id());
@@ -107,7 +108,7 @@ class BookingFlowIntegrationTest {
 
         // 9. Slot is immediately bookable again after cancellation
         BookingResponse rebooked = bookingService.createBooking(
-                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot, "Rebooked!"));
+                principal, new CreateBookingRequest(barber.getId(), service.getId(), slot, "Classic Taper", "Rebooked!"));
         assertEquals(BookingStatus.PENDING_PAYMENT, rebooked.status());
     }
 }

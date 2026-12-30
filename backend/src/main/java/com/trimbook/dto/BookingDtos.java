@@ -15,6 +15,7 @@ public class BookingDtos {
             @NotNull Long barberId,
             @NotNull Long serviceId,
             @NotNull LocalDateTime startTime,
+            @Size(max = 80) String haircutStyle,
             @Size(max = 400) String notes
     ) {}
 
@@ -55,6 +56,7 @@ public class BookingDtos {
             BookingStatus status,
             LocalDateTime holdExpiresAt,
             BigDecimal totalAmount,
+            String haircutStyle,
             String notes,
             PaymentSummary payment,
             RefundSummary refund,

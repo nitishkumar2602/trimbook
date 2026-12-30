@@ -101,6 +101,7 @@ public class BookingService {
                 .status(BookingStatus.PENDING_PAYMENT)
                 .holdExpiresAt(now.plusMinutes(holdMinutes))
                 .totalAmount(service.getPrice())
+                .haircutStyle(req.haircutStyle() != null && !req.haircutStyle().isBlank() ? req.haircutStyle().trim() : null)
                 .notes(req.notes())
                 .build();
 
@@ -376,6 +377,7 @@ public class BookingService {
                 b.getStatus(),
                 b.getHoldExpiresAt(),
                 b.getTotalAmount(),
+                b.getHaircutStyle(),
                 b.getNotes(),
                 paymentSummary,
                 refundSummary,

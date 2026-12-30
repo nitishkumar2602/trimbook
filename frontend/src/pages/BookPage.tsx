@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
+import { HAIRCUT_STYLES } from '../constants/haircutStyles';
 import type { Barber, Booking, PaymentOrder, ServiceItem, TimeSlot } from '../types';
 
 function defaultDate() {
@@ -22,6 +23,7 @@ export default function BookPage() {
   const [date, setDate] = useState(defaultDate());
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
+  const [haircutStyle, setHaircutStyle] = useState<string>(HAIRCUT_STYLES[0].name);
   const [notes, setNotes] = useState('');
 
   const [heldBooking, setHeldBooking] = useState<Booking | null>(null);
@@ -59,6 +61,7 @@ export default function BookPage() {
         barberId: selectedBarber,
         serviceId: selectedService,
         startTime: selectedSlot.startTime,
+        haircutStyle: needsStylePicker ? haircutStyle : undefined,
         notes,
       });
       const order = await api.createOrder(booking.id);
@@ -93,6 +96,8 @@ export default function BookPage() {
   };
 
   const serviceObj = services.find((s) => s.id === selectedService);
+  const needsStylePicker =
+    serviceObj?.category === 'Haircut' || serviceObj?.category === 'Combo';
 
   return (
     <div className="container section stack" style={{ gap: 24, paddingBottom: 64 }}>
@@ -125,8 +130,36 @@ export default function BookPage() {
             </div>
           </div>
 
+          {needsStylePicker && (
+            <div className="card stack">
+              <div>
+                <h3>2. Choose Haircut Style</h3>
+                <p className="muted">Pick your preferred style so your barber is ready.</p>
+              </div>
+              <div className="grid grid-4">
+                {HAIRCUT_STYLES.map((style) => (
+                  <div
+                    key={style.name}
+                    onClick={() => setHaircutStyle(style.name)}
+                    className={`card card-selectable stack ${haircutStyle === style.name ? 'card-selected' : ''}`}
+                    style={{ gap: 6, padding: 14 }}
+                  >
+                    <div className="row" style={{ gap: 6 }}>
+                      <span className="badge badge-pending" style={{ fontSize: '0.68rem' }}>
+                        {style.tag}
+                      </span>
+                      <span className="muted" style={{ fontSize: '0.75rem' }}>{style.length}</span>
+                    </div>
+                    <strong style={{ fontSize: '0.94rem' }}>{style.name}</strong>
+                    <p className="muted" style={{ fontSize: '0.78rem' }}>{style.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="card stack">
-            <h3>2. Choose Barber & Date</h3>
+            <h3>{needsStylePicker ? '3.' : '2.'} Choose Barber & Date</h3>
             <div className="grid grid-3">
               {barbers.map((b) => (
                 <div
@@ -155,7 +188,7 @@ export default function BookPage() {
           </div>
 
           <div className="card stack">
-            <h3>3. Pick an Available Slot</h3>
+            <h3>{needsStylePicker ? '4.' : '3.'} Pick an Available Slot</h3>
             {slots.length === 0 ? (
               <p className="muted">Barber is off on this day. Please pick another date.</p>
             ) : (
@@ -205,7 +238,8 @@ export default function BookPage() {
             <span className="badge badge-pending">Slot Held</span>
           </div>
           <p className="muted">
-            Booking #{heldBooking.id} — {heldBooking.serviceName} with {heldBooking.barberName}<br />
+            Booking #{heldBooking.id} — {heldBooking.serviceName}
+            {heldBooking.haircutStyle ? ` (${heldBooking.haircutStyle})` : ''} with {heldBooking.barberName}<br />
             {new Date(heldBooking.startTime).toLocaleString()}
           </p>
           <div className="alert alert-info">

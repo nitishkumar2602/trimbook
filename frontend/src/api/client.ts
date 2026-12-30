@@ -66,8 +66,13 @@ export const api = {
     request<TimeSlot[]>(`/catalog/slots?barberId=${barberId}&serviceId=${serviceId}&date=${date}`),
 
   // Bookings
-  createBooking: (payload: { barberId: number; serviceId: number; startTime: string; notes?: string }) =>
-    request<Booking>('/bookings', { method: 'POST', body: JSON.stringify(payload) }),
+  createBooking: (payload: {
+    barberId: number;
+    serviceId: number;
+    startTime: string;
+    haircutStyle?: string;
+    notes?: string;
+  }) => request<Booking>('/bookings', { method: 'POST', body: JSON.stringify(payload) }),
   getMyBookings: () => request<Booking[]>('/bookings/my'),
   previewCancellation: (bookingId: number) =>
     request<RefundPreview>(`/bookings/${bookingId}/cancel-preview`),
