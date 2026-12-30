@@ -1,0 +1,53 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: trimbook-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/trimbook}
+    username: ${DB_USERNAME:trimbook}
+    password: ${DB_PASSWORD:trimbook123}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  jwt:
+    secret: ${JWT_SECRET:TrimBookSuperSecretSigningKeyForLocalDevAndTesting2026ChangeInProd!}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  booking:
+    hold-minutes: ${BOOKING_HOLD_MINUTES:5}
+    slot-interval-minutes: ${BOOKING_SLOT_INTERVAL_MINUTES:30}
+    expiry-check-ms: ${BOOKING_EXPIRY_CHECK_MS:60000}
+    full-refund-hours: 2
+    partial-refund-minutes: 30
+    partial-refund-percent: 50
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:trimbook_local_webhook_secret_2026}
+    mock-secret: ${RAZORPAY_MOCK_SECRET:trimbook_sandbox_hmac_secret_2026}
+    mock-enabled: ${RAZORPAY_MOCK_ENABLED:true}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
